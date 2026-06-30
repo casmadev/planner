@@ -1,0 +1,611 @@
+/* ==========================================================================
+   CasmaPlanner base styles. All selectors are prefixed `.cp-` and themed with
+   CSS custom properties — override the variables on `.cp-root` (or a parent)
+   to restyle without forking. Logical properties keep RTL working.
+   ========================================================================== */
+
+.cp-root {
+  /* palette */
+  --cp-bg: #f7f8fa;
+  --cp-panel: #ffffff;
+  --cp-line: #e6e8ee;
+  --cp-line-soft: #eef0f4;
+  --cp-grid: #f0f1f5;
+  --cp-grid-major: #dcdfe8;
+  --cp-text: #1f2330;
+  --cp-text-2: #5a6072;
+  --cp-text-3: #8b90a0;
+  --cp-accent: #4f46e5;
+
+  /* metrics */
+  --cp-header-h: 56px;
+  --cp-radius: 8px;
+
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.cp-root *,
+.cp-root *::before,
+.cp-root *::after {
+  box-sizing: border-box;
+}
+body.cp-col-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+/* ---- Side panels ---- */
+.cp-panel {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--cp-panel);
+  overflow: hidden;
+}
+.cp-panel--left {
+  border-inline-end: 1px solid var(--cp-line);
+}
+.cp-panel--right {
+  border-inline-start: 1px solid var(--cp-line);
+}
+.cp-panel--collapsed {
+  width: 28px;
+  align-items: center;
+}
+.cp-panel__head {
+  flex: 0 0 var(--cp-header-h);
+  height: var(--cp-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-panel__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-panel__toggle {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cp-line);
+  border-radius: 6px;
+  background: var(--cp-panel);
+  color: var(--cp-text-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cp-panel__toggle:hover {
+  background: #f1f2f6;
+  color: var(--cp-text);
+}
+.cp-panel--collapsed .cp-panel__toggle {
+  margin-top: 16px;
+}
+.cp-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+.cp-panel__resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 5;
+}
+.cp-panel__resizer--left {
+  inset-inline-end: -3px;
+}
+.cp-panel__resizer--right {
+  inset-inline-start: -3px;
+}
+.cp-panel__resizer:hover {
+  background: color-mix(in srgb, var(--cp-accent) 18%, transparent);
+}
+
+/* ---- Milestones list (built-in panel content) ---- */
+.cp-ms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cp-ms-list__empty {
+  font-size: 13px;
+  color: var(--cp-text-3);
+  font-style: italic;
+  padding: 8px;
+}
+.cp-ms-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: var(--cp-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.cp-ms-list__item:hover {
+  background: #f5f6f9;
+  border-color: var(--cp-line-soft);
+}
+.cp-ms-list__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  margin-top: 4px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
+}
+.cp-ms-list__text {
+  min-width: 0;
+  flex: 1;
+}
+.cp-ms-list__name {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-ms-list__date {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--cp-text-3);
+  margin-top: 1px;
+}
+
+/* ---- Main / viewport ---- */
+.cp-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.cp-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  /* Contain the sticky header's z-index so slot overlays render above it. */
+  isolation: isolate;
+}
+.cp-viewport.cp-panning,
+.cp-viewport.cp-panning * {
+  cursor: grabbing !important;
+}
+.cp-timeline {
+  position: relative;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ---- Header ---- */
+.cp-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--cp-panel);
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-head__groups {
+  display: flex;
+  height: 26px;
+  border-bottom: 1px solid var(--cp-line-soft);
+}
+.cp-head__group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-inline-end: 1px solid var(--cp-grid-major);
+  font-size: 12px;
+  color: var(--cp-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cp-head__group-label {
+  font-weight: 700;
+  color: var(--cp-text);
+}
+.cp-head__group-sub {
+  font-weight: 500;
+  color: var(--cp-text-3);
+  font-size: 11px;
+}
+.cp-head__cols {
+  display: flex;
+  height: 30px;
+}
+.cp-head__col {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-inline-end: 1px solid var(--cp-grid);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cp-text-2);
+  overflow: hidden;
+}
+
+/* ---- Canvas ---- */
+.cp-canvas {
+  position: relative;
+  flex: 1 0 auto;
+}
+.cp-canvas[data-bg='none'] {
+  --cp-grid: transparent;
+  --cp-grid-major: transparent;
+}
+.cp-gridlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cp-gl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--cp-grid);
+}
+.cp-gl--major {
+  background: var(--cp-grid-major);
+}
+
+/* ---- Milestone overlay ---- */
+.cp-ms-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.cp-ms {
+  position: absolute;
+  pointer-events: none;
+}
+.cp-ms__line {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--cp-ms-color);
+  opacity: 0.5;
+  border-radius: 1px;
+}
+.cp-ms__pill {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 230px;
+  height: 21px;
+  padding: 0 9px 0 8px;
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--cp-ms-color) 55%, var(--cp-line));
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(16, 20, 40, 0.1);
+  pointer-events: auto;
+  cursor: default;
+  white-space: nowrap;
+}
+.cp-ms__diamond {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  background: var(--cp-ms-color);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.cp-ms__name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-ms--hl .cp-ms__pill {
+  border-color: var(--cp-ms-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-ms-color) 30%, transparent),
+    0 2px 6px rgba(16, 20, 40, 0.14);
+}
+.cp-ms--hl .cp-ms__line {
+  opacity: 1;
+  width: 3px;
+}
+
+/* ---- Row block ---- */
+.cp-row {
+  position: absolute;
+  border-radius: 10px;
+  transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease,
+    opacity 0.15s ease;
+}
+.cp-row--hl {
+  outline: 2px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+.cp-row__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 0;
+}
+.cp-row__gl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.cp-row__header {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border-radius: 9px 9px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  z-index: 1;
+}
+.cp-root--editable .cp-row__header {
+  cursor: grab;
+}
+.cp-row__grip {
+  flex: 0 0 auto;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.cp-row__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-row__body {
+  position: relative;
+  z-index: 1;
+}
+.cp-root--editable .cp-row__body {
+  cursor: crosshair;
+}
+
+/* ---- Item bar ---- */
+.cp-item-wrap {
+  position: absolute;
+}
+.cp-item {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  cursor: default;
+}
+.cp-root--editable .cp-item {
+  cursor: grab;
+}
+.cp-item--selected {
+  outline: 2px solid var(--cp-accent);
+  outline-offset: 1px;
+}
+.cp-item__label {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.cp-item__handle {
+  display: none;
+  width: 8px;
+  flex: 0 0 8px;
+  align-self: stretch;
+  cursor: ew-resize;
+}
+.cp-root--editable .cp-item:not(.cp-item--locked) .cp-item__handle {
+  display: block;
+}
+.cp-item--milestone {
+  background: transparent !important;
+  box-shadow: none;
+  overflow: visible;
+  gap: 6px;
+}
+.cp-item__diamond {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.cp-item__label--milestone {
+  color: var(--cp-text);
+  -webkit-line-clamp: 1;
+}
+
+/* ---- Create preview ---- */
+.cp-create-preview {
+  position: absolute;
+  border: 2px dashed var(--cp-accent);
+  background: color-mix(in srgb, var(--cp-accent) 12%, transparent);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+/* ---- Slots ---- */
+.cp-slot {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  pointer-events: none;
+}
+.cp-slot > * {
+  pointer-events: auto;
+}
+.cp-slot--top-left {
+  top: 12px;
+  inset-inline-start: 12px;
+}
+.cp-slot--top-center {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cp-slot--top-right {
+  top: 12px;
+  inset-inline-end: 12px;
+}
+.cp-slot--center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.cp-slot--bottom-left {
+  bottom: 12px;
+  inset-inline-start: 12px;
+}
+.cp-slot--bottom-center {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cp-slot--bottom-right {
+  bottom: 12px;
+  inset-inline-end: 12px;
+}
+
+/* ---- Zoom widget ---- */
+.cp-zoom {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius);
+  overflow: hidden;
+  background: var(--cp-panel);
+  box-shadow: 0 1px 3px rgba(16, 20, 40, 0.08);
+}
+.cp-zoom__btn,
+.cp-zoom__pct {
+  font: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--cp-text-2);
+  height: 32px;
+}
+.cp-zoom__btn {
+  width: 30px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.cp-zoom__pct {
+  min-width: 48px;
+  font-size: 12px;
+  font-weight: 600;
+  border-inline-start: 1px solid var(--cp-line);
+  border-inline-end: 1px solid var(--cp-line);
+}
+.cp-zoom__btn:hover,
+.cp-zoom__pct:hover {
+  background: #f1f2f6;
+  color: var(--cp-text);
+}
+
+/* ---- Toolbar ---- */
+.cp-toolbar {
+  display: inline-flex;
+  gap: 6px;
+}
+.cp-toolbar__btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--cp-line);
+  background: var(--cp-panel);
+  color: var(--cp-text-2);
+  padding: 7px 13px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 1px 3px rgba(16, 20, 40, 0.08);
+}
+.cp-toolbar__btn:hover {
+  background: #f1f2f6;
+  color: var(--cp-text);
+}
+
+/* ---- Empty hint ---- */
+.cp-empty-hint {
+  font-size: 14px;
+  color: var(--cp-text-3);
+  background: var(--cp-panel);
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius);
+  padding: 14px 18px;
+  box-shadow: 0 2px 8px rgba(16, 20, 40, 0.08);
+  text-align: center;
+  max-width: 320px;
+}
+
+/* ---- Scrollbars ---- */
+.cp-viewport::-webkit-scrollbar,
+.cp-panel__body::-webkit-scrollbar {
+  height: 9px;
+  width: 9px;
+}
+.cp-viewport::-webkit-scrollbar-thumb,
+.cp-panel__body::-webkit-scrollbar-thumb {
+  background: #d4d7e0;
+  border-radius: 5px;
+  border: 2px solid var(--cp-bg);
+}
+.cp-viewport::-webkit-scrollbar-thumb:hover {
+  background: #b9bdca;
+}
