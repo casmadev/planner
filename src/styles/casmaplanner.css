@@ -125,19 +125,27 @@ body.cp-col-resizing {
   background: color-mix(in srgb, var(--cp-accent) 18%, transparent);
 }
 
-/* ---- Milestones list (built-in panel content) ---- */
-.cp-ms-list {
+/* ---- Marker symbol (shared: pill + panel list) ---- */
+.cp-marker-symbol {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  fill: var(--cp-marker-color);
+}
+
+/* ---- Markers list (built-in panel content) ---- */
+.cp-marker-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.cp-ms-list__empty {
+.cp-marker-list__empty {
   font-size: 13px;
   color: var(--cp-text-3);
   font-style: italic;
   padding: 8px;
 }
-.cp-ms-list__item {
+.cp-marker-list__item {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -146,23 +154,18 @@ body.cp-col-resizing {
   border: 1px solid transparent;
   cursor: pointer;
 }
-.cp-ms-list__item:hover {
+.cp-marker-list__item:hover {
   background: #f5f6f9;
   border-color: var(--cp-line-soft);
 }
-.cp-ms-list__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: 0 0 8px;
+.cp-marker-list__item .cp-marker-symbol {
   margin-top: 4px;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
 }
-.cp-ms-list__text {
+.cp-marker-list__text {
   min-width: 0;
   flex: 1;
 }
-.cp-ms-list__name {
+.cp-marker-list__name {
   display: block;
   font-size: 13.5px;
   font-weight: 600;
@@ -171,7 +174,7 @@ body.cp-col-resizing {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cp-ms-list__date {
+.cp-marker-list__date {
   display: block;
   font-size: 10.5px;
   font-weight: 500;
@@ -281,28 +284,28 @@ body.cp-col-resizing {
   background: var(--cp-grid-major);
 }
 
-/* ---- Milestone overlay ---- */
-.cp-ms-overlay {
+/* ---- Marker overlay ---- */
+.cp-marker-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 6;
 }
-.cp-ms {
+.cp-marker {
   position: absolute;
   pointer-events: none;
 }
-.cp-ms__line {
+.cp-marker__line {
   position: absolute;
   inset-inline-start: 0;
   top: 50%;
   width: 2px;
   margin-inline-start: -1px;
-  background: var(--cp-ms-color);
+  background: var(--cp-marker-color);
   opacity: 0.5;
   border-radius: 1px;
 }
-.cp-ms__pill {
+.cp-marker__pill {
   position: absolute;
   inset-inline-end: 0;
   top: 0;
@@ -313,34 +316,25 @@ body.cp-col-resizing {
   height: 21px;
   padding: 0 9px 0 8px;
   background: #fff;
-  border: 1px solid color-mix(in srgb, var(--cp-ms-color) 55%, var(--cp-line));
+  border: 1px solid var(--cp-marker-color);
   border-radius: 999px;
   box-shadow: 0 1px 3px rgba(16, 20, 40, 0.1);
   pointer-events: auto;
   cursor: default;
   white-space: nowrap;
 }
-.cp-ms__diamond {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  background: var(--cp-ms-color);
-  border-radius: 2px;
-  transform: rotate(45deg);
-}
-.cp-ms__name {
+.cp-marker__content {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--cp-text);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cp-ms--hl .cp-ms__pill {
-  border-color: var(--cp-ms-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-ms-color) 30%, transparent),
+.cp-marker--hl .cp-marker__pill {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-marker-color) 30%, transparent),
     0 2px 6px rgba(16, 20, 40, 0.14);
 }
-.cp-ms--hl .cp-ms__line {
+.cp-marker--hl .cp-marker__line {
   opacity: 1;
   width: 3px;
 }

@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   addItem,
-  addMilestone,
+  addItemMarker,
+  addMarker,
   addRow,
   createItem,
   createRow,
   deleteItem,
+  deleteItemMarker,
   deleteRow,
   emptyData,
   moveItem,
   reorderRows,
   updateItem,
+  updateMarker,
   updateRow,
 } from '../src/state/reducer';
 
@@ -58,10 +61,24 @@ describe('reducer', () => {
     expect(d.order).toEqual(['c', 'a', 'b']);
   });
 
-  it('attaches milestones to a row', () => {
+  it('attaches markers to a row', () => {
     let d = addRow(emptyData, createRow('r'));
-    d = addMilestone(d, 'r', { id: 'm1', label: 'Launch' });
-    expect(d.rows.r?.milestones).toHaveLength(1);
+    d = addMarker(d, 'r', { id: 'm1', content: 'Launch' });
+    expect(d.rows.r?.markers).toHaveLength(1);
+
+    d = updateMarker(d, 'r', 'm1', { icon: 'circle', color: '#123456' });
+    expect(d.rows.r?.markers?.[0]?.icon).toBe('circle');
+    expect(d.rows.r?.markers?.[0]?.content).toBe('Launch');
+  });
+
+  it('attaches markers to an item', () => {
+    let d = addRow(emptyData, createRow('r'));
+    d = addItem(d, 'r', createItem('i1', 1, 2));
+    d = addItemMarker(d, 'r', 'i1', { id: 'm1', content: 'Code freeze', position: 'start' });
+    expect(d.rows.r?.items[0]?.markers).toHaveLength(1);
+
+    d = deleteItemMarker(d, 'r', 'i1', 'm1');
+    expect(d.rows.r?.items[0]?.markers).toHaveLength(0);
   });
 
   it('is immutable — original state untouched', () => {

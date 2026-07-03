@@ -4,6 +4,7 @@ import type { Item, ItemKind, Messages, Row as RowType } from '../types';
 import type { RowInfo } from '../geometry/layout';
 import { BAR_H, INNER_PAD } from '../constants';
 import { tint, textOn } from '../geometry/color';
+import { composeClassNames } from '../utils/classNames';
 import { ItemBar } from './ItemBar';
 import type { CreateRange } from '../hooks/useItemCreationDrag';
 
@@ -59,7 +60,10 @@ export function Row({
 
   return (
     <div
-      className={`cp-row${highlighted ? ' cp-row--hl' : ''}`}
+      className={composeClassNames(
+        `cp-row${highlighted ? ' cp-row--hl' : ''}`,
+        row.extraClassNames,
+      )}
       data-row-id={row.id}
       data-row-type={row.type}
       style={{

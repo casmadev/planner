@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { CasmaPlanner } from '@casmadev/planner';
 import type { TimeUnit } from '@casmadev/planner';
 import { buildSampleData } from './sampleData';
-import { DemoNav } from './DemoNav';
 
 const UNITS: TimeUnit[] = ['day', 'week', 'sprint', 'month', 'quarter'];
 
@@ -14,7 +13,6 @@ export default function UnitsDemo() {
       defaultData={buildSampleData()}
       timeAxis={{ unit, start: '2026-07' }}
       slots={{
-        topCenter: <DemoNav />,
         topRight: (
           <div className="demo-toolbar">
             <label>Unit</label>

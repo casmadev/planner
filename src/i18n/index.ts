@@ -8,8 +8,8 @@ export interface Messages {
     done: string;
   };
   panels: {
-    milestones: string;
-    noMilestones: string;
+    markers: string;
+    noMarkers: string;
   };
   units: {
     day: string;
@@ -40,8 +40,8 @@ export const defaultMessages: Messages = {
     done: 'Done',
   },
   panels: {
-    milestones: 'Milestones',
-    noMilestones: 'No milestones yet.',
+    markers: 'Markers',
+    noMarkers: 'No markers yet.',
   },
   units: {
     day: 'Day',

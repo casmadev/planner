@@ -1,11 +1,41 @@
+.demo-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.demo-app__body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.demo-topbar {
+  flex: 0 0 auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #e6e8ee;
+  z-index: 10;
+}
+.demo-topbar__brand {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #4f46e5;
+}
+.demo-topbar__sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b90a0;
+  margin-left: -8px;
+}
+
 .demo-nav {
   display: inline-flex;
   gap: 2px;
-  padding: 4px;
-  background: #fff;
-  border: 1px solid #e6e8ee;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(16, 20, 40, 0.08);
 }
 .demo-nav__tab {
   font-size: 13px;

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CasmaPlanner — a flexible React timeline / roadmap component</title>
+    <meta
+      name="description"
+      content="CasmaPlanner (@casmadev/planner) is a flexible React timeline / roadmap component: typed rows, draggable task bars, markers, configurable time units, collapsible side panels, multilingual UI."
+    />
+    <style>
+      :root {
+        --accent: #4f46e5;
+        --accent-soft: #eef2ff;
+        --text: #1c2030;
+        --text-2: #5a6072;
+        --text-3: #8b90a0;
+        --line: #e3e5ec;
+        --bg: #f7f8fb;
+        --radius: 10px;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.55;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 56px;
+        padding: 0 28px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .top__brand { font-weight: 800; color: var(--accent); font-size: 16px; }
+      .top__nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; font-weight: 600; }
+
+      .hero {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 72px 28px 40px;
+        text-align: center;
+      }
+      .hero h1 { font-size: 42px; line-height: 1.15; letter-spacing: -0.02em; }
+      .hero h1 span { color: var(--accent); }
+      .hero p.lead {
+        margin: 18px auto 0;
+        max-width: 640px;
+        font-size: 18px;
+        color: var(--text-2);
+      }
+      .hero .cta { margin-top: 30px; display: flex; gap: 12px; justify-content: center; }
+      .btn {
+        display: inline-block;
+        padding: 11px 22px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 700;
+        border: 1.5px solid var(--accent);
+      }
+      .btn--primary { background: var(--accent); color: #fff; }
+      .btn--primary:hover { background: #4338ca; text-decoration: none; }
+      .btn--ghost { color: var(--accent); background: #fff; }
+      .btn--ghost:hover { background: var(--accent-soft); text-decoration: none; }
+
+      /* Pure-CSS mini roadmap illustration */
+      .mock {
+        max-width: 760px;
+        margin: 46px auto 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 18px 44px rgba(28, 32, 48, 0.08);
+        padding: 18px 20px 22px;
+        overflow: hidden;
+      }
+      .mock__head {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 6px;
+        margin-bottom: 14px;
+      }
+      .mock__head span { font-size: 10.5px; font-weight: 700; color: var(--text-3); }
+      .mock__lane { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px 0; margin-bottom: 8px; }
+      .mock__bar {
+        height: 26px;
+        border-radius: 7px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 9px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .mock__marker {
+        grid-row: 1;
+        justify-self: start;
+        transform: translate(-50%, -4px);
+        background: #fff;
+        border: 1.5px solid #f4a259;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--text);
+        padding: 1px 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mock__marker i {
+        width: 7px; height: 7px; background: #f4a259;
+        transform: rotate(45deg); border-radius: 1.5px;
+      }
+
+      .features {
+        max-width: 980px;
+        margin: 64px auto 0;
+        padding: 0 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        text-align: left;
+      }
+      .card h3 { font-size: 15px; margin-bottom: 6px; }
+      .card p { font-size: 13.5px; color: var(--text-2); }
+
+      .quickstart { max-width: 760px; margin: 64px auto 0; padding: 0 28px; }
+      .quickstart h2 { font-size: 24px; text-align: center; margin-bottom: 18px; }
+      .quickstart pre {
+        background: #161824;
+        color: #e8eaf6;
+        font-size: 13px;
+        line-height: 1.6;
+        padding: 20px 22px;
+        border-radius: 12px;
+        overflow-x: auto;
+      }
+      .quickstart .comment { color: #7c85a3; }
+      .quickstart .str { color: #9ece8f; }
+
+      footer {
+        margin-top: 80px;
+        padding: 26px 28px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-3);
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <span class="top__brand">CasmaPlanner</span>
+      <nav class="top__nav">
+        <a href="./demo/">Demo</a>
+        <a href="./api/">API Reference</a>
+        <a href="https://github.com/casmadev/planner">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Plan on a timeline.<br /><span>Ship a roadmap.</span></h1>
+      <p class="lead">
+        CasmaPlanner is a flexible React timeline / roadmap component — typed
+        rows, draggable task bars, markers, configurable time units, and
+        collapsible side panels. DOM + CSS, no canvas, no heavy dependencies.
+      </p>
+      <div class="cta">
+        <a class="btn btn--primary" href="./demo/">Try the demo</a>
+        <a class="btn btn--ghost" href="./api/">API reference</a>
+      </div>
+
+      <div class="mock" aria-hidden="true">
+        <div class="mock__head">
+          <span>W27–28</span><span>W29–30</span><span>W31–32</span><span>W33–34</span>
+          <span>W35–36</span><span>W37–38</span><span>W39–40</span><span>W41–42</span>
+        </div>
+        <div class="mock__lane">
+          <span class="mock__marker" style="grid-column: 4"><i></i>Data layer migrated</span>
+        </div>
+        <div class="mock__lane">
+          <div class="mock__bar" style="grid-column: 1 / span 3; background: #ffba42">Platform Migration</div>
+          <div class="mock__bar" style="grid-column: 4 / span 3; background: #f4a259">Core Services</div>
+          <div class="mock__bar" style="grid-column: 7 / span 2; background: #5ed18a">New Architecture</div>
+        </div>
+        <div class="mock__lane">
+          <div class="mock__bar" style="grid-column: 2 / span 2; background: #6391fd">Integrations</div>
+          <div class="mock__bar" style="grid-column: 5 / span 2; background: #c08bf4">Analytics</div>
+        </div>
+        <div class="mock__lane">
+          <div class="mock__bar" style="grid-column: 3 / span 4; background: #54c7c7">Design System</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="card">
+        <h3>Generic typed rows</h3>
+        <p>One row primitive with a free-form <code>type</code> — projects, teams, categories — holding items and markers. No forced hierarchy.</p>
+      </div>
+      <div class="card">
+        <h3>Configurable time axis</h3>
+        <p>Day, week, sprint, month or quarter columns. Positions are simple integer unit indices; a time scale maps them to calendar labels.</p>
+      </div>
+      <div class="card">
+        <h3>Fully interactive</h3>
+        <p>Drag to move, resize, create and reorder. Controlled or uncontrolled data, with override-style callbacks for validation.</p>
+      </div>
+      <div class="card">
+        <h3>Markers</h3>
+        <p>Point-in-time annotations on rows or items — custom icons, colors, rich component content, plus a built-in aggregated panel.</p>
+      </div>
+      <div class="card">
+        <h3>Flexible layout</h3>
+        <p>Collapsible, resizable side panels on either side hosting built-in or custom content, and seven overlay slots for your own chrome.</p>
+      </div>
+      <div class="card">
+        <h3>Themeable &amp; multilingual</h3>
+        <p>CSS-variable theming, <code>extraClassNames</code> hooks on every entity, 8 bundled locales and RTL support.</p>
+      </div>
+    </section>
+
+    <section class="quickstart">
+      <h2>Quick start</h2>
+      <pre><code><span class="comment">// npm install @casmadev/planner</span>
+import { CasmaPlanner, emptyData, addRow, addItem, createRow, createItem } from <span class="str">'@casmadev/planner'</span>;
+import <span class="str">'@casmadev/planner/styles.css'</span>;
+
+let data = addRow(emptyData, createRow(<span class="str">'platform'</span>, { label: <span class="str">'Platform'</span>, color: <span class="str">'#ffba42'</span> }));
+data = addItem(data, <span class="str">'platform'</span>, createItem(<span class="str">'t1'</span>, 0, 2, { label: <span class="str">'Migrate store'</span> }));
+
+export function App() {
+  return (
+    &lt;div style={{ height: <span class="str">'100vh'</span> }}&gt;
+      &lt;CasmaPlanner defaultData={data} timeAxis={{ unit: <span class="str">'sprint'</span>, start: <span class="str">'2026-07'</span> }} editable /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    </section>
+
+    <footer>
+      <span>@casmadev/planner · MIT License · <a href="https://github.com/casmadev/planner">GitHub</a></span>
+    </footer>
+  </body>
+</html>

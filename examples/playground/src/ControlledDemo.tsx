@@ -8,7 +8,6 @@ import {
 } from '@casmadev/planner';
 import type { PlannerData } from '@casmadev/planner';
 import { buildSampleData } from './sampleData';
-import { DemoNav } from './DemoNav';
 
 /** Fully controlled: `data` + `onDataChange` are owned by this component, so
  *  external buttons can mutate the same state the planner edits. */
@@ -30,7 +29,6 @@ export default function ControlledDemo() {
       timeAxis={{ unit: 'sprint', start: '2026-07' }}
       editable
       slots={{
-        topCenter: <DemoNav />,
         topRight: (
           <div className="demo-toolbar">
             <span>{data.order.length} rows</span>

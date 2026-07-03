@@ -5,7 +5,9 @@ export { DefaultToolbar } from './components/DefaultToolbar';
 export { DefaultZoomWidget } from './components/DefaultZoomWidget';
 export { DefaultEmptyHint } from './components/DefaultEmptyHint';
 export { SidePanel } from './components/SidePanel';
-export { MilestonesPanel } from './components/MilestonesPanel';
+export type { SidePanelProps } from './components/SidePanel';
+export { MarkersPanel } from './components/MarkersPanel';
+export { MarkerSymbol } from './components/MarkerSymbol';
 
 // Item kinds. `defaultItemKinds` is the task + milestone set used by default.
 export {
@@ -37,9 +39,12 @@ export {
   updateItem,
   deleteItem,
   moveItem,
-  addMilestone,
-  updateMilestone,
-  deleteMilestone,
+  addMarker,
+  updateMarker,
+  deleteMarker,
+  addItemMarker,
+  updateItemMarker,
+  deleteItemMarker,
 } from './state/reducer';
 export {
   getOrderedRows,
@@ -62,14 +67,20 @@ export {
   rowInfo,
   packIntervals,
   packByOrder,
-  placeMilestones,
+  placeMarkers,
+  markerAt,
 } from './geometry/layout';
 export type {
+  Interval,
   PlannerLayout,
   RowInfo,
-  MilestonePlacement,
+  MarkerPlacement,
 } from './geometry/layout';
 export { tint, textOn } from './geometry/color';
+export {
+  composeClassNames,
+  normalizeExtraClassNames,
+} from './utils/classNames';
 
 // Constants the average consumer is likely to need.
 export {
@@ -89,6 +100,8 @@ export type {
   CasmaPlannerProps,
   DeepPartial,
   Direction,
+  ExtraClassName,
+  ExtraClassNames,
   Item,
   ItemCallbacks,
   ItemKind,
@@ -96,7 +109,10 @@ export type {
   ItemMutationReturn,
   ItemPointerHandlers,
   ItemRenderProps,
-  Milestone,
+  Marker,
+  MarkerContentProps,
+  MarkerIcon,
+  MarkerPosition,
   PanelConfig,
   PanelContentProps,
   PlannerContextValue,
@@ -110,4 +126,5 @@ export type {
   TimeScale,
   TimeUnit,
   Viewport,
+  WithExtraClassNames,
 } from './types';

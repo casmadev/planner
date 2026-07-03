@@ -8,19 +8,70 @@ import type {
 import type { Messages } from './i18n';
 
 /* ------------------------------------------------------------------ */
+/* Extra class names                                                  */
+/* ------------------------------------------------------------------ */
+
+/** One extra class entry. Non-string values (and empty strings) are ignored
+ *  at runtime — numbers are cast — so conditional entries like
+ *  `active && 'is-active'` are safe. */
+export type ExtraClassName = string | number | false | null | undefined;
+
+/** Extra CSS class(es): a space-separated string, or an array of entries
+ *  concatenated at runtime. */
+export type ExtraClassNames = string | ReadonlyArray<ExtraClassName>;
+
+/** Shared shape for entities that accept extra CSS classes. The classes are
+ *  appended after the component's own `cp-*` classes on its root element(s) —
+ *  they never replace them. */
+export interface WithExtraClassNames {
+  extraClassNames?: ExtraClassNames;
+}
+
+/* ------------------------------------------------------------------ */
 /* Core data model                                                    */
 /* ------------------------------------------------------------------ */
 
-/** A point-in-time marker attached to a row. Rendered both in a side panel
- *  (the milestones list) and as a pill on the timeline. When `at` is omitted
- *  the marker sits at the row's last item end. */
-export interface Milestone {
+/** Symbol shown inside a marker's pill and its panel entry. The set mirrors
+ *  the classic chart-tooltip symbols; 'none' hides the icon entirely. */
+export type MarkerIcon =
+  | 'diamond'
+  | 'circle'
+  | 'square'
+  | 'triangle'
+  | 'triangle-down'
+  | 'none';
+
+/** Where a marker anchors on its host (row or item). */
+export type MarkerPosition = 'start' | 'end';
+
+/** Props handed to a component used as rich marker content. */
+export interface MarkerContentProps {
+  marker: Marker;
+  /** The row hosting the marker (or hosting the marker's item). */
+  row: Row;
+  /** Set when the marker is attached to an item rather than the row. */
+  item?: Item;
+  messages: Messages;
+}
+
+/** A point-in-time marker attached to a row or an item. Rendered both in the
+ *  built-in markers panel and as a pill on the timeline. Extra classes land on
+ *  the on-timeline `.cp-marker` and its `.cp-marker-list__item` panel entry. */
+export interface Marker extends WithExtraClassNames {
   id: string;
-  label: string;
-  /** Unit index along the time axis. Defaults to the row's span end. */
+  /** Plain text, or a component for richer content (receives
+   *  `MarkerContentProps`). */
+  content: string | ComponentType<MarkerContentProps>;
+  /** Anchor on the host: the row's / item's first or last column.
+   *  Default: 'end'. */
+  position?: MarkerPosition;
+  /** Absolute column override. When set, `position` is ignored. */
   at?: number;
-  /** Override color. Defaults to the owning row's color. */
+  /** Used for the pill border, the connector line and the icon.
+   *  Defaults to the host item's color, then the row's color. */
   color?: string;
+  /** Symbol rendered before the content. Default: 'diamond'. */
+  icon?: MarkerIcon;
 }
 
 /** A single bar on the timeline. Positions are expressed in whole **unit
@@ -28,8 +79,8 @@ export interface Milestone {
  *  `start: 2, span: 3` means "starts at column 2, three columns wide". The
  *  planner only reads the positional fields plus `kind`; everything else
  *  (story points, assignees, …) rides opaquely in `meta` for consumers and
- *  future modules. */
-export interface Item {
+ *  future modules. Extra classes land on the `.cp-item` bar. */
+export interface Item extends WithExtraClassNames {
   id: string;
   /** Routes render + creation to a registered `ItemKind`. Default: 'task'. */
   kind: string;
@@ -42,6 +93,8 @@ export interface Item {
   color?: string;
   /** When `true`, the item is rendered but inert (not draggable/resizable). */
   locked?: boolean;
+  /** Point-in-time markers anchored to this item. */
+  markers?: Marker[];
   /** Opaque consumer data — story points, assignees, dependency hints, etc.
    *  Deferred planner modules (allocation, team) read from here without
    *  changing the core API. */
@@ -50,15 +103,17 @@ export interface Item {
 
 /** A horizontal lane. Generic and typed: `type` is a free-form string the
  *  consumer assigns ('project' | 'team' | 'category' | …) for styling /
- *  filtering. A row owns its items and milestones. */
-export interface Row {
+ *  filtering. A row owns its items and markers. Extra classes land on the
+ *  `.cp-row` block. */
+export interface Row extends WithExtraClassNames {
   id: string;
   /** Free-form classification, surfaced as a `data-row-type` attribute. */
   type?: string;
   label: string;
   color: string;
   items: Item[];
-  milestones?: Milestone[];
+  /** Point-in-time markers anchored to this row. */
+  markers?: Marker[];
   /** Ids of rows this one depends on. Carried for consumers and a future
    *  dependency module; not enforced by the core. */
   dependsOn?: string[];
@@ -196,9 +251,9 @@ export interface PanelContentProps {
 }
 
 /** Configures one collapsible side panel. Panels live to the left or right of
- *  the timeline and host either the built-in milestones list or arbitrary
- *  consumer content. */
-export interface PanelConfig {
+ *  the timeline and host either the built-in markers list or arbitrary
+ *  consumer content. Extra classes land on the `.cp-panel` root. */
+export interface PanelConfig extends WithExtraClassNames {
   id: string;
   side: 'left' | 'right';
   /** Header title. Defaults to a sensible label for built-in content. */
@@ -212,9 +267,9 @@ export interface PanelConfig {
   collapsible?: boolean;
   /** Initial collapsed state. Default: false. */
   defaultCollapsed?: boolean;
-  /** 'milestones' renders the built-in milestones list; otherwise a consumer
+  /** 'markers' renders the built-in markers list; otherwise a consumer
    *  component receiving `PanelContentProps`. */
-  content: 'milestones' | ComponentType<PanelContentProps>;
+  content: 'markers' | ComponentType<PanelContentProps>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -260,9 +315,9 @@ export interface PlannerContextValue {
   removeRow: (rowId: string) => void;
   addRow: (row: Row) => void;
   generateId: () => string;
-  /** Smoothly scroll a row's block into view (used by the milestones panel). */
+  /** Smoothly scroll a row's block into view (used by the markers panel). */
   scrollRowIntoView: (rowId: string) => void;
-  /** Transient row-highlight id, e.g. from a milestone hover. */
+  /** Transient row-highlight id, e.g. from a marker hover. */
   highlightRowId: string | null;
   setHighlightRowId: (id: string | null) => void;
   viewportRef: RefObject<HTMLDivElement>;
@@ -336,7 +391,7 @@ export interface CasmaPlannerProps extends ItemCallbacks, RowCallbacks {
    *  (task + milestone). */
   itemKinds?: ItemKind<any>[];
 
-  /** Side panels. When omitted, a single left 'milestones' panel is shown.
+  /** Side panels. When omitted, a single left 'markers' panel is shown.
    *  Pass `[]` to render none. */
   panels?: PanelConfig[];
 

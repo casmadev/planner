@@ -1,7 +1,7 @@
 # @casmadev/planner
 
 A flexible React **timeline / roadmap** component, built with DOM + CSS. Typed
-rows, draggable task bars, milestones, configurable time units, collapsible side
+rows, draggable task bars, markers, configurable time units, collapsible side
 panels, and a multilingual UI — no canvas, no heavy dependencies.
 
 ```bash
@@ -32,19 +32,46 @@ The planner fills its parent — give the container a height.
 
 ## Data model
 
-One generic, typed **row** primitive holds **items** (bars) and **milestones**.
+One generic, typed **row** primitive holds **items** (bars) and **markers**.
 Positions are whole **unit indices** along the time axis (`start: 2, span: 3` =
 starts at column 2, three columns wide).
 
 ```ts
 interface PlannerData { rows: Record<string, Row>; order: string[] }
-interface Row  { id; type?; label; color; items: Item[]; milestones?: Milestone[]; dependsOn?: string[]; meta? }
-interface Item { id; kind; label; start: number; span: number; color?; locked?; meta? }
-interface Milestone { id; label; at?: number; color? }   // at defaults to the row's end
+interface Row  { id; type?; label; color; items: Item[]; markers?: Marker[]; dependsOn?: string[]; meta? }
+interface Item { id; kind; label; start: number; span: number; color?; locked?; markers?: Marker[]; meta? }
+interface Marker {
+  id;
+  content: string | ComponentType<MarkerContentProps>;  // plain text or rich content
+  position?: 'start' | 'end';   // anchor on the host row/item — default 'end'
+  at?: number;                  // absolute column override
+  color?;                       // pill border + connector line + icon
+  icon?: MarkerIcon;            // 'diamond' (default) | 'circle' | 'square' |
+}                               // 'triangle' | 'triangle-down' | 'none'
 ```
 
 `type` is free-form (`'project' | 'team' | 'category' | …`) for styling/filtering.
 Anything extra (story points, assignees) rides in `meta`.
+
+### Markers
+
+A **marker** is a point-in-time annotation attached to a **row or an item**. It
+renders as a pill in the band above the timeline (with a connector line down to
+its row) and as an entry in the built-in markers panel. By default it anchors to
+its host's **end**; use `position: 'start'` for the other edge, or pin it to an
+absolute column with `at`. `content` takes a string or a component for rich
+content, and `icon` picks the symbol (or `'none'` to hide it).
+
+```tsx
+addMarker(data, 'platform', { id: 'm1', content: 'Data layer migrated' });
+addItemMarker(data, 'platform', 't1', {
+  id: 'm2',
+  content: 'Change freeze',
+  position: 'start',
+  icon: 'triangle-down',
+  color: '#e0564f',
+});
+```
 
 ## Controlled or uncontrolled
 
@@ -75,19 +102,19 @@ count; otherwise the axis is sized from your content plus a buffer.
 ## Collapsible side panels
 
 The layout is fully configurable. Panels sit on the **left or right**, collapse,
-resize, and host the built-in milestones list or any React component:
+resize, and host the built-in markers list or any React component:
 
 ```tsx
 <CasmaPlanner
   panels={[
-    { id: 'ms', side: 'right', content: 'milestones' },
+    { id: 'markers', side: 'right', content: 'markers' },
     { id: 'filters', side: 'left', title: 'Filters', content: MyFiltersPanel },
   ]}
 />
 ```
 
 A custom panel receives `PanelContentProps` and can read live state via
-`useCasmaPlanner()`. Omit `panels` for a single left milestones panel; pass `[]`
+`useCasmaPlanner()`. Omit `panels` for a single left markers panel; pass `[]`
 for none.
 
 ## Editing
@@ -127,6 +154,35 @@ restyle without forking:
   --cp-accent: #22d3ee;
   --cp-line: #333;
 }
+```
+
+### Custom CSS classes
+
+Core entities share the `WithExtraClassNames` interface: an optional
+`extraClassNames` appended after the component's own `cp-*` classes on its root
+DOM element — the standard hook for extending any part of the UI with your own
+CSS. It takes a space-separated string or an array (nullish / non-string
+entries are ignored, so conditional entries like `urgent && 'urgent'` are safe):
+
+| Where                        | Lands on                                                               |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `Row.extraClassNames`        | the `.cp-row` block                                                     |
+| `Item.extraClassNames`       | the `.cp-item` bar (composed with state modifiers)                      |
+| `Marker.extraClassNames`     | the `.cp-marker` pill **and** its `.cp-marker-list__item` panel entry   |
+| `PanelConfig.extraClassNames`| the `.cp-panel` root (expanded and collapsed)                           |
+| root `className` prop        | the `.cp-root` container                                                |
+
+```tsx
+addMarker(data, 'platform', {
+  id: 'm1',
+  content: 'Freeze',
+  extraClassNames: ['critical', isBlocking && 'blocking'],
+});
+```
+
+```css
+.cp-marker.critical .cp-marker__pill { border-width: 2px; }
+.cp-marker-list__item.critical { background: #fff5f5; }
 ```
 
 ## Internationalization

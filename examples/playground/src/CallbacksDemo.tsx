@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { CasmaPlanner } from '@casmadev/planner';
 import { buildSampleData } from './sampleData';
-import { DemoNav } from './DemoNav';
 
 /** Logs item/row lifecycle callbacks into a slot panel. Try dragging a bar,
  *  resizing it, or drag-creating a new one on an empty row body. */
@@ -21,7 +20,6 @@ export default function CallbacksDemo() {
       onItemSelect={(item) => push(`select · ${item.label}`)}
       onRowReorder={(order) => push(`reorder · ${order.join(', ')}`)}
       slots={{
-        topCenter: <DemoNav />,
         bottomLeft: (
           <div className="demo-toolbar" style={{ display: 'block' }}>
             <div style={{ marginBottom: 6, fontWeight: 700 }}>Event log</div>

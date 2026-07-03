@@ -1,0 +1,25 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@casmadev/planner",
+  "entryPoints": ["src/index.ts"],
+  "out": "website/dist/api",
+  "readme": "README.md",
+  "gitRevision": "main",
+  "sourceLinkTemplate": "https://github.com/casmadev/planner/blob/{gitRevision}/{path}#L{line}",
+  "includeVersion": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "githubPages": true,
+  "hideGenerator": true,
+  "searchInComments": true,
+  "navigationLinks": {
+    "Demo": "../demo/",
+    "GitHub": "https://github.com/casmadev/planner"
+  },
+  "categorizeByGroup": true,
+  "visibilityFilters": {
+    "protected": false,
+    "inherited": true,
+    "external": false
+  }
+}

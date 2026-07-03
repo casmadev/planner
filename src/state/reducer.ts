@@ -1,11 +1,13 @@
-import type { Item, Milestone, PlannerData, Row } from '../types';
+import type { Item, Marker, PlannerData, Row } from '../types';
 import { ROW_PALETTE } from '../constants';
 
 export const emptyData: PlannerData = { rows: {}, order: [] };
 
 export function createRow(
   id: string,
-  init?: Partial<Pick<Row, 'label' | 'color' | 'type' | 'items' | 'milestones'>>,
+  init?: Partial<
+    Pick<Row, 'label' | 'color' | 'type' | 'items' | 'markers' | 'extraClassNames'>
+  >,
 ): Row {
   const color =
     init?.color ?? ROW_PALETTE[Math.floor(Math.random() * ROW_PALETTE.length)]!;
@@ -15,7 +17,8 @@ export function createRow(
     label: init?.label ?? 'New row',
     color,
     items: init?.items ?? [],
-    milestones: init?.milestones ?? [],
+    markers: init?.markers ?? [],
+    extraClassNames: init?.extraClassNames,
   };
 }
 
@@ -23,7 +26,9 @@ export function createItem(
   id: string,
   start: number,
   span: number,
-  init?: Partial<Pick<Item, 'label' | 'color' | 'kind' | 'meta'>>,
+  init?: Partial<
+    Pick<Item, 'label' | 'color' | 'kind' | 'meta' | 'markers' | 'extraClassNames'>
+  >,
 ): Item {
   return {
     id,
@@ -33,6 +38,8 @@ export function createItem(
     span: Math.max(1, Math.round(span)),
     color: init?.color,
     meta: init?.meta,
+    markers: init?.markers,
+    extraClassNames: init?.extraClassNames,
   };
 }
 
@@ -120,39 +127,83 @@ export function moveItem(
   return updateItem(state, rowId, itemId, { start: Math.max(0, Math.round(start)) });
 }
 
-export function addMilestone(
+/* ---- Row-level markers ---- */
+
+export function addMarker(
   state: PlannerData,
   rowId: string,
-  milestone: Milestone,
+  marker: Marker,
 ): PlannerData {
   const row = state.rows[rowId];
   if (!row) return state;
   return updateRow(state, rowId, {
-    milestones: [...(row.milestones ?? []), milestone],
+    markers: [...(row.markers ?? []), marker],
   });
 }
 
-export function updateMilestone(
+export function updateMarker(
   state: PlannerData,
   rowId: string,
-  milestoneId: string,
-  patch: Partial<Milestone>,
+  markerId: string,
+  patch: Partial<Marker>,
 ): PlannerData {
   const row = state.rows[rowId];
   if (!row) return state;
-  const milestones = (row.milestones ?? []).map((ms) =>
-    ms.id === milestoneId ? { ...ms, ...patch } : ms,
+  const markers = (row.markers ?? []).map((m) =>
+    m.id === markerId ? { ...m, ...patch } : m,
   );
-  return updateRow(state, rowId, { milestones });
+  return updateRow(state, rowId, { markers });
 }
 
-export function deleteMilestone(
+export function deleteMarker(
   state: PlannerData,
   rowId: string,
-  milestoneId: string,
+  markerId: string,
 ): PlannerData {
   const row = state.rows[rowId];
   if (!row) return state;
-  const milestones = (row.milestones ?? []).filter((ms) => ms.id !== milestoneId);
-  return updateRow(state, rowId, { milestones });
+  const markers = (row.markers ?? []).filter((m) => m.id !== markerId);
+  return updateRow(state, rowId, { markers });
+}
+
+/* ---- Item-level markers ---- */
+
+export function addItemMarker(
+  state: PlannerData,
+  rowId: string,
+  itemId: string,
+  marker: Marker,
+): PlannerData {
+  const item = state.rows[rowId]?.items.find((it) => it.id === itemId);
+  if (!item) return state;
+  return updateItem(state, rowId, itemId, {
+    markers: [...(item.markers ?? []), marker],
+  });
+}
+
+export function updateItemMarker(
+  state: PlannerData,
+  rowId: string,
+  itemId: string,
+  markerId: string,
+  patch: Partial<Marker>,
+): PlannerData {
+  const item = state.rows[rowId]?.items.find((it) => it.id === itemId);
+  if (!item) return state;
+  const markers = (item.markers ?? []).map((m) =>
+    m.id === markerId ? { ...m, ...patch } : m,
+  );
+  return updateItem(state, rowId, itemId, { markers });
+}
+
+export function deleteItemMarker(
+  state: PlannerData,
+  rowId: string,
+  itemId: string,
+  markerId: string,
+): PlannerData {
+  const item = state.rows[rowId]?.items.find((it) => it.id === itemId);
+  if (!item) return state;
+  const markers = (item.markers ?? []).filter((m) => m.id !== markerId);
+  return updateItem(state, rowId, itemId, { markers });
 }

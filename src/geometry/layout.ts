@@ -1,18 +1,19 @@
-import type { PlannerData, Row } from '../types';
+import type { Item, Marker, PlannerData, Row } from '../types';
 import {
   BAR_H,
   HEADER_H,
   INNER_PAD,
-  MS_PAD_BOTTOM,
-  MS_PAD_TOP,
-  MS_ROW_H,
+  MARKER_PAD_BOTTOM,
+  MARKER_PAD_TOP,
+  MARKER_ROW_H,
   ROW_BLOCK_GAP,
   ROW_GAP,
   TOP_PAD,
 } from '../constants';
-import { getOrderedRows, rowEnd } from '../state/selectors';
+import { getOrderedRows, rowEnd, rowStart } from '../state/selectors';
 
-interface Interval {
+/** A half-open column range `[start, end)` used by the packing helpers. */
+export interface Interval {
   start: number;
   end: number;
 }
@@ -112,44 +113,62 @@ export function rowInfo(row: Row): RowInfo {
   };
 }
 
-export interface MilestonePlacement {
+export interface MarkerPlacement {
   id: string;
-  rowId: string;
-  label: string;
+  /** The source marker (content, icon, …). */
+  marker: Marker;
+  /** The row hosting the marker (or hosting the marker's item). */
+  row: Row;
+  /** Set when the marker is attached to an item rather than the row. */
+  item?: Item;
+  /** Resolved color: marker → item → row. */
   color: string;
   /** Column index where the marker sits. */
   at: number;
-  /** Stack row within the milestone band (multiple markers at same column). */
+  /** Stack row within the marker band (multiple markers at same column). */
   stack: number;
 }
 
-/** Place every row's milestones at its column position, stacking collisions. */
-export function placeMilestones(data: PlannerData): {
-  placements: MilestonePlacement[];
+/** A marker's column: explicit `at` wins; otherwise the host's start or end
+ *  edge, anchored by `position` (default 'end'). */
+export function markerAt(marker: Marker, row: Row, item?: Item): number {
+  if (marker.at != null) return marker.at;
+  if (item) return marker.position === 'start' ? item.start : item.start + item.span;
+  return marker.position === 'start' ? rowStart(row) : rowEnd(row);
+}
+
+/** Place every row's and item's markers at their column position, stacking
+ *  same-column collisions. */
+export function placeMarkers(data: PlannerData): {
+  placements: MarkerPlacement[];
   bandHeight: number;
 } {
-  const placements: MilestonePlacement[] = [];
+  const placements: MarkerPlacement[] = [];
   const stacksByColumn: Record<number, number> = {};
   let maxStack = 0;
+  const push = (marker: Marker, row: Row, item?: Item) => {
+    const at = markerAt(marker, row, item);
+    const stack = stacksByColumn[at] ?? 0;
+    placements.push({
+      id: marker.id,
+      marker,
+      row,
+      item,
+      color: marker.color ?? item?.color ?? row.color,
+      at,
+      stack,
+    });
+    stacksByColumn[at] = stack + 1;
+    maxStack = Math.max(maxStack, stack + 1);
+  };
   for (const row of getOrderedRows(data)) {
-    const end = rowEnd(row);
-    for (const ms of row.milestones ?? []) {
-      const at = ms.at ?? end;
-      const stack = stacksByColumn[at] ?? 0;
-      placements.push({
-        id: ms.id,
-        rowId: row.id,
-        label: ms.label,
-        color: ms.color ?? row.color,
-        at,
-        stack,
-      });
-      stacksByColumn[at] = stack + 1;
-      maxStack = Math.max(maxStack, stack + 1);
+    for (const m of row.markers ?? []) push(m, row);
+    for (const item of row.items) {
+      for (const m of item.markers ?? []) push(m, row, item);
     }
   }
   const bandHeight = maxStack
-    ? MS_PAD_TOP + maxStack * MS_ROW_H + MS_PAD_BOTTOM
+    ? MARKER_PAD_TOP + maxStack * MARKER_ROW_H + MARKER_PAD_BOTTOM
     : 0;
   return { placements, bandHeight };
 }
@@ -163,13 +182,13 @@ export interface PlannerLayout {
   rowLane: Record<string, number>;
   /** Total canvas height in px. */
   canvasH: number;
-  /** Milestone band sitting above the first row. */
-  milestones: MilestonePlacement[];
-  milestoneBandH: number;
+  /** Marker band sitting above the first row. */
+  markers: MarkerPlacement[];
+  markerBandH: number;
 }
 
 /** Full vertical layout: row blocks packed into lanes, Y positions, canvas
- *  height, and the milestone band. */
+ *  height, and the marker band. */
 export function computeLayout(data: PlannerData): PlannerLayout {
   const rows = getOrderedRows(data);
   const rowInfos: Record<string, RowInfo> = {};
@@ -180,7 +199,7 @@ export function computeLayout(data: PlannerData): PlannerLayout {
     blocks.push({ start: info.a, end: info.b });
   }
   const outer = packByOrder(blocks);
-  const { placements, bandHeight } = placeMilestones(data);
+  const { placements, bandHeight } = placeMarkers(data);
 
   const laneHeights: number[] = [];
   rows.forEach((row, i) => {
@@ -212,7 +231,7 @@ export function computeLayout(data: PlannerData): PlannerLayout {
     rowY,
     rowLane,
     canvasH,
-    milestones: placements,
-    milestoneBandH: bandHeight,
+    markers: placements,
+    markerBandH: bandHeight,
   };
 }

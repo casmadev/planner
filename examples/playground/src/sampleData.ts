@@ -5,7 +5,7 @@ import {
   createRow,
   emptyData,
 } from '@casmadev/planner';
-import type { Milestone, PlannerData } from '@casmadev/planner';
+import type { Marker, PlannerData } from '@casmadev/planner';
 
 interface Seed {
   id: string;
@@ -13,8 +13,8 @@ interface Seed {
   color: string;
   type?: string;
   dependsOn?: string[];
-  milestones?: Milestone[];
-  tasks: Array<{ label: string; start: number; span: number }>;
+  markers?: Marker[];
+  tasks: Array<{ label: string; start: number; span: number; markers?: Marker[] }>;
 }
 
 // A neutral, generic product roadmap — purely illustrative sample data.
@@ -24,11 +24,19 @@ const SEEDS: Seed[] = [
     label: 'Platform Migration',
     color: '#ffba42',
     type: 'project',
-    milestones: [{ id: 'm-data', label: 'Data layer migrated' }],
+    markers: [{ id: 'm-data', content: 'Data layer migrated' }],
     tasks: [
       { label: 'Migrate analytics store', start: 0, span: 2 },
       { label: 'Rewrite ingestion pipeline', start: 0, span: 2 },
-      { label: 'Cutover & cleanup', start: 2, span: 1 },
+      {
+        label: 'Cutover & cleanup',
+        start: 2,
+        span: 1,
+        // Item-level marker anchored to the task's start column.
+        markers: [
+          { id: 'm-freeze', content: 'Change freeze', position: 'start', icon: 'triangle-down', color: '#e0564f' },
+        ],
+      },
     ],
   },
   {
@@ -36,7 +44,7 @@ const SEEDS: Seed[] = [
     label: 'Core Services',
     color: '#f4a259',
     type: 'project',
-    milestones: [{ id: 'm-core', label: 'Services in production' }],
+    markers: [{ id: 'm-core', content: 'Services in production', icon: 'circle' }],
     tasks: [
       { label: 'Recreate service database', start: 3, span: 2 },
       { label: 'Refactor service layer', start: 5, span: 1 },
@@ -73,7 +81,7 @@ const SEEDS: Seed[] = [
     color: '#7ab7f0',
     type: 'project',
     dependsOn: ['arch'],
-    milestones: [{ id: 'm-portal', label: 'Portal launch' }],
+    markers: [{ id: 'm-portal', content: 'Portal launch', icon: 'triangle' }],
     tasks: [
       { label: 'Dashboard', start: 9, span: 1 },
       { label: 'Account management', start: 10, span: 1 },
@@ -115,7 +123,7 @@ const SEEDS: Seed[] = [
     label: 'Integrations',
     color: '#6391fd',
     type: 'project',
-    milestones: [{ id: 'm-market', label: 'Marketplace live' }],
+    markers: [{ id: 'm-market', content: 'Marketplace live', icon: 'square' }],
     tasks: [
       { label: 'Marketplace connector', start: 0, span: 2 },
       { label: 'Partner API', start: 2, span: 1 },
@@ -126,7 +134,7 @@ const SEEDS: Seed[] = [
     label: 'Reliability',
     color: '#efe14e',
     type: 'project',
-    milestones: [{ id: 'm-legacy', label: 'Legacy decommissioned' }],
+    markers: [{ id: 'm-legacy', content: 'Legacy decommissioned' }],
     tasks: [
       { label: 'Enable journaling', start: 16, span: 1 },
       { label: 'Refactor legacy ETL', start: 17, span: 1 },
@@ -142,7 +150,7 @@ export function buildSampleData(): PlannerData {
         label: seed.label,
         color: seed.color,
         type: seed.type,
-        milestones: seed.milestones,
+        markers: seed.markers,
       }),
       dependsOn: seed.dependsOn,
     });
@@ -150,7 +158,10 @@ export function buildSampleData(): PlannerData {
       data = addItem(
         data,
         seed.id,
-        createItem(`${seed.id}-t${i}`, t.start, t.span, { label: t.label }),
+        createItem(`${seed.id}-t${i}`, t.start, t.span, {
+          label: t.label,
+          markers: t.markers,
+        }),
       );
     });
   }

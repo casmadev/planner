@@ -6,29 +6,36 @@ import TypedRowsDemo from './TypedRowsDemo';
 import PanelsDemo from './PanelsDemo';
 import CallbacksDemo from './CallbacksDemo';
 import ControlledDemo from './ControlledDemo';
-import { useDemoRoute } from './DemoNav';
+import { DemoNav, useDemoRoute } from './DemoNav';
 
 /**
- * Tiny hash-based router. Each demo renders its own <CasmaPlanner> with a
- * <DemoNav /> slot for switching between them — no router library needed.
+ * Tiny hash-based router. A playground top bar holds the demo navigation; each
+ * demo renders its own <CasmaPlanner> below it — no router library needed.
  */
 export default function App() {
   const { hash } = useDemoRoute();
   return (
-    <div style={{ height: '100%' }}>
-      {hash === '#/units' ? (
-        <UnitsDemo />
-      ) : hash === '#/typed' ? (
-        <TypedRowsDemo />
-      ) : hash === '#/panels' ? (
-        <PanelsDemo />
-      ) : hash === '#/callbacks' ? (
-        <CallbacksDemo />
-      ) : hash === '#/controlled' ? (
-        <ControlledDemo />
-      ) : (
-        <MainDemo />
-      )}
+    <div className="demo-app">
+      <header className="demo-topbar">
+        <span className="demo-topbar__brand">CasmaPlanner</span>
+        <span className="demo-topbar__sub">playground</span>
+        <DemoNav />
+      </header>
+      <main className="demo-app__body">
+        {hash === '#/units' ? (
+          <UnitsDemo />
+        ) : hash === '#/typed' ? (
+          <TypedRowsDemo />
+        ) : hash === '#/panels' ? (
+          <PanelsDemo />
+        ) : hash === '#/callbacks' ? (
+          <CallbacksDemo />
+        ) : hash === '#/controlled' ? (
+          <ControlledDemo />
+        ) : (
+          <MainDemo />
+        )}
+      </main>
     </div>
   );
 }

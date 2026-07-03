@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { Item, ItemKind, Messages, Row } from '../types';
 import { BAR_H, INNER_PAD, ROW_GAP } from '../constants';
+import { composeClassNames } from '../utils/classNames';
 
 interface ItemBarProps {
   item: Item;
@@ -47,9 +48,12 @@ export function ItemBar({
   const top = INNER_PAD + lane * (BAR_H + ROW_GAP);
   const width = item.span * unitWidth - 4;
 
-  const className = `cp-item${selected ? ' cp-item--selected' : ''}${
-    item.locked ? ' cp-item--locked' : ''
-  }`;
+  const className = composeClassNames(
+    `cp-item${selected ? ' cp-item--selected' : ''}${
+      item.locked ? ' cp-item--locked' : ''
+    }`,
+    item.extraClassNames,
+  );
 
   const Component = kind.Component;
   return (

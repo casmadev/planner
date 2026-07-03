@@ -10,11 +10,11 @@ describe('i18n', () => {
 
   it('deep-merges a partial override per section', () => {
     const merged = mergeMessages(defaultMessages, {
-      panels: { milestones: 'Hitos' },
+      panels: { markers: 'Hitos' },
     });
-    expect(merged.panels.milestones).toBe('Hitos');
+    expect(merged.panels.markers).toBe('Hitos');
     // sibling keys preserved
-    expect(merged.panels.noMilestones).toBe(defaultMessages.panels.noMilestones);
+    expect(merged.panels.noMarkers).toBe(defaultMessages.panels.noMarkers);
     // other sections preserved
     expect(merged.toolbar.addRow).toBe(defaultMessages.toolbar.addRow);
   });
@@ -25,6 +25,6 @@ describe('i18n', () => {
       expect(loc.aria.zoomIn).toBeTruthy();
       expect(loc.toolbar.addRow).toBeTruthy();
     }
-    expect(es.panels.milestones).not.toBe(defaultMessages.panels.milestones);
+    expect(es.panels.markers).not.toBe(defaultMessages.panels.markers);
   });
 });

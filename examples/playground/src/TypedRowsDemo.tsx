@@ -8,7 +8,6 @@ import {
   useCasmaPlanner,
 } from '@casmadev/planner';
 import type { PanelContentProps, PlannerData } from '@casmadev/planner';
-import { DemoNav } from './DemoNav';
 
 function buildTypedData(): PlannerData {
   const rows: Array<{ id: string; label: string; color: string; type: string; tasks: Array<[string, number, number]> }> = [
@@ -58,9 +57,8 @@ export default function TypedRowsDemo() {
       editable
       panels={[
         { id: 'types', side: 'left', title: 'Row types', content: TypesLegend, width: 170 },
-        { id: 'ms', side: 'right', content: 'milestones' },
+        { id: 'markers', side: 'right', content: 'markers' },
       ]}
-      slots={{ topCenter: <DemoNav /> }}
     />
   );
 }

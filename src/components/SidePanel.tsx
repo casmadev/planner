@@ -2,18 +2,19 @@ import { useState } from 'react';
 import type React from 'react';
 import type { Messages, PanelConfig } from '../types';
 import { PANEL_WIDTH_DEFAULT, PANEL_WIDTH_MAX, PANEL_WIDTH_MIN } from '../constants';
-import { MilestonesPanel } from './MilestonesPanel';
+import { composeClassNames } from '../utils/classNames';
+import { MarkersPanel } from './MarkersPanel';
 
 const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
 
-interface SidePanelProps {
+export interface SidePanelProps {
   config: PanelConfig;
   messages: Messages;
 }
 
 /** Generic collapsible + resizable panel host. Lives left or right of the
- *  timeline and renders either the built-in milestones list or arbitrary
+ *  timeline and renders either the built-in markers list or arbitrary
  *  consumer content. */
 export function SidePanel({ config, messages }: SidePanelProps) {
   const { side, content } = config;
@@ -24,11 +25,16 @@ export function SidePanel({ config, messages }: SidePanelProps) {
   const [width, setWidth] = useState(config.width ?? PANEL_WIDTH_DEFAULT);
 
   const title =
-    config.title ?? (content === 'milestones' ? messages.panels.milestones : '');
+    config.title ?? (content === 'markers' ? messages.panels.markers : '');
 
   if (collapsed) {
     return (
-      <div className={`cp-panel cp-panel--collapsed cp-panel--${side}`}>
+      <div
+        className={composeClassNames(
+          `cp-panel cp-panel--collapsed cp-panel--${side}`,
+          config.extraClassNames,
+        )}
+      >
         <button
           type="button"
           className="cp-panel__toggle"
@@ -61,10 +67,16 @@ export function SidePanel({ config, messages }: SidePanelProps) {
     document.body.classList.add('cp-col-resizing');
   };
 
-  const Content = content === 'milestones' ? null : content;
+  const Content = content === 'markers' ? null : content;
 
   return (
-    <div className={`cp-panel cp-panel--${side}`} style={{ width }}>
+    <div
+      className={composeClassNames(
+        `cp-panel cp-panel--${side}`,
+        config.extraClassNames,
+      )}
+      style={{ width }}
+    >
       <div className="cp-panel__head">
         <span className="cp-panel__title">{title}</span>
         {collapsible && (
@@ -79,7 +91,7 @@ export function SidePanel({ config, messages }: SidePanelProps) {
         )}
       </div>
       <div className="cp-panel__body">
-        {Content ? <Content messages={messages} /> : <MilestonesPanel messages={messages} />}
+        {Content ? <Content messages={messages} /> : <MarkersPanel messages={messages} />}
       </div>
       <div
         className={`cp-panel__resizer cp-panel__resizer--${side}`}

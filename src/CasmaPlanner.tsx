@@ -35,7 +35,7 @@ import { computeLayout, type PlannerLayout } from './geometry/layout';
 import { defaultItemKinds } from './kinds';
 import { TimeHeader } from './components/TimeHeader';
 import { Row as RowView } from './components/Row';
-import { MilestoneOverlay } from './components/MilestoneOverlay';
+import { MarkerOverlay } from './components/MarkerOverlay';
 import { SidePanel } from './components/SidePanel';
 import { SlotOverlays } from './components/Slots';
 import { DefaultZoomWidget } from './components/DefaultZoomWidget';
@@ -55,7 +55,7 @@ const defaultIdGen = (): string => {
 };
 
 const DEFAULT_PANELS: PanelConfig[] = [
-  { id: 'milestones', side: 'left', content: 'milestones' },
+  { id: 'markers', side: 'left', content: 'markers' },
 ];
 
 export function CasmaPlanner(props: CasmaPlannerProps) {
@@ -431,11 +431,12 @@ export function CasmaPlanner(props: CasmaPlannerProps) {
                   ))}
                 </div>
 
-                <MilestoneOverlay
-                  placements={layout.milestones}
+                <MarkerOverlay
+                  placements={layout.markers}
                   rowY={layout.rowY}
                   rowInfos={layout.rowInfos}
                   unitWidth={viewport.unitWidth}
+                  messages={messages}
                   highlightRowId={highlightRowId}
                   onHover={setHighlightRowId}
                   onActivate={scrollRowIntoView}

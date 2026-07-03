@@ -16,11 +16,11 @@ export const INNER_PAD = 6;
 export const ROW_BLOCK_GAP = 12;
 export const TOP_PAD = 14;
 
-/* ---- Milestone band (px) ---- */
-export const MS_ROW_H = 24;
-export const MS_PAD_TOP = 8;
-export const MS_PAD_BOTTOM = 10;
-export const MS_PILL_H = 21;
+/* ---- Marker band (px) ---- */
+export const MARKER_ROW_H = 24;
+export const MARKER_PAD_TOP = 8;
+export const MARKER_PAD_BOTTOM = 10;
+export const MARKER_PILL_H = 21;
 
 /* ---- Time axis column count ---- */
 export const MIN_COLUMNS = 14;

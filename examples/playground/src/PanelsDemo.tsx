@@ -1,7 +1,6 @@
-import { CasmaPlanner } from '@casmadev/planner';
-import type { PanelContentProps } from '@casmadev/planner';
+import { CasmaPlanner, addMarker } from '@casmadev/planner';
+import type { MarkerContentProps, PanelContentProps } from '@casmadev/planner';
 import { buildSampleData } from './sampleData';
-import { DemoNav } from './DemoNav';
 
 function FiltersPanel({ messages }: PanelContentProps) {
   void messages;
@@ -22,12 +21,34 @@ function FiltersPanel({ messages }: PanelContentProps) {
   );
 }
 
-/** Configurable layout: milestones moved to the RIGHT, a custom collapsible
+/** Rich marker content: any component works, in the pill and the panel. */
+function ReleaseContent({ marker }: MarkerContentProps) {
+  void marker;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
+      <strong>v2.0</strong>
+      <span style={{ fontWeight: 500, color: '#7a7f90' }}>GA release</span>
+    </span>
+  );
+}
+
+function buildData() {
+  // A component-content marker pinned to an absolute column via `at`.
+  return addMarker(buildSampleData(), 'design', {
+    id: 'm-v2',
+    content: ReleaseContent,
+    at: 16,
+    icon: 'circle',
+    color: '#7a5cf0',
+  });
+}
+
+/** Configurable layout: markers moved to the RIGHT, a custom collapsible
  *  panel on the LEFT. Both are resizable + collapsible. */
 export default function PanelsDemo() {
   return (
     <CasmaPlanner
-      defaultData={buildSampleData()}
+      defaultData={buildData()}
       timeAxis={{ unit: 'sprint', start: '2026-07' }}
       panels={[
         {
@@ -38,9 +59,8 @@ export default function PanelsDemo() {
           width: 220,
           defaultCollapsed: false,
         },
-        { id: 'ms', side: 'right', content: 'milestones', width: 220 },
+        { id: 'markers', side: 'right', content: 'markers', width: 220 },
       ]}
-      slots={{ topCenter: <DemoNav /> }}
     />
   );
 }
